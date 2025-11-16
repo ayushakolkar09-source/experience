@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-grid">
+  <aside class="sidebar">
+    <button id="hamburger" class="hamburger" aria-label="Toggle nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="side-nav" id="sideNav">
+      <ul>
+        <li><a href="{{ url_for('dashboard') }}">Overview</a></li>
+        <li><a href="{{ url_for('target_audience') }}">Target Audience</a></li>
+        <li><a href="{{ url_for('pitch_builder') }}">Pitch</a></li>
+        <li><a href="{{ url_for('pitch_builder') }}">Pitch Builder</a></li>
+      </ul>
+    </nav>
+
+    <div class="mini-profile">
+      <a href="{{ url_for('profile') }}" title="Profile">
+        <div class="initials">{{ current_user.username[0].upper() if current_user and current_user.username else '?' }}</div>
+      </a>
+    </div>
+  </aside>
+
+  <section class="dashboard-main">
+    <section class="hero">
+      <h1>Your Dashboard</h1>
+      <p class="muted">Plan: <strong>{{ plan.title if plan else 'Free' }}</strong></p>
+    </section>
+
+    <section class="plan-details reveal">
+      <div class="panel">
+        <h3>Current plan</h3>
+        {% if plan %}
+          <div class="plan-card-inline">
+            <div class="plan-title">{{ plan.title }}</div>
+            <div class="plan-price">{{ plan.price }}<span class="freq">/{{ plan.freq }}</span></div>
+          </div>
+          <ul class="plan-features">
+            {% for f in plan.features %}
+            <li>{{ f }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">You're on the free plan. Upgrade to access pro features.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h3>Upgrade</h3>
+        {% if plan and plan.id == top_plan %}
+          <p class="muted">You're on the highest plan. Contact sales for enterprise options.</p>
+        {% else %}
+          <p class="muted">Choose a plan to upgrade.</p>
+          <div class="plans-grid">
+            {% for p in plans %}
+              {% if p.id != (plan.id if plan else '') %}
+                <article class="plan-card">
+                  <div class="plan-head">
+                    <div class="plan-title">{{ p.title }}</div>
+                    <div class="plan-price">{{ p.price }}<span class="freq">/{{ p.freq }}</span></div>
+                  </div>
+                  <ul class="plan-features">
+                    {% for f in p.features %}
+                    <li>{{ f }}</li>
+                    {% endfor %}
+                  </ul>
+                  <form method="post" action="{{ url_for('subscribe') }}">
+                    <input type="hidden" name="plan_id" value="{{ p.id }}" />
+                    <button class="btn subscribe-btn">Upgrade</button>
+                  </form>
+                </article>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </section>
+</div>
+
+<!-- overlay for sidebar focus -->
+<div id="navOverlay" class="nav-overlay" aria-hidden="true"></div>
+
+<style>
+/* keep same CSS as before, plus overlay styling */
+.dashboard-grid{display:grid;grid-template-columns:92px 1fr;gap:18px}
+.sidebar{position:fixed;left:12px;top:88px;width:92px;height:calc(100vh - 110px);display:flex;flex-direction:column;align-items:center}
+.hamburger{background:transparent;border:0;cursor:pointer;padding:8px;margin-bottom:18px}
+.hamburger span{display:block;width:28px;height:3px;background:rgba(255,255,255,0.08);margin:6px 0;border-radius:4px}
+.side-nav{transition:transform .28s ease;transform:translateX(0)}
+.side-nav.open{transform:translateX(6px)} /* small shift for effect */
+.nav-overlay{position:fixed;inset:0;background:rgba(2,6,12,0.45);backdrop-filter:blur(4px);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.nav-overlay.show{opacity:1;pointer-events:auto}
+.mini-profile{margin-top:auto;padding-bottom:18px}
+.initials{width:46px;height:46px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#062018;font-weight:800}
+.dashboard-main{margin-left:120px;padding-bottom:48px}
+@media (max-width:880px){ .dashboard-grid{grid-template-columns:64px 1fr} .sidebar{position:relative;top:auto;height:auto} .dashboard-main{margin-left:86px} }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const ham = document.getElementById('hamburger');
+  const overlay = document.getElementById('navOverlay');
+  const side = document.getElementById('sideNav');
+  function openNav(){
+    overlay.classList.add('show');
+    side.classList.add('open');
+    document.body.classList.add('nav-open');
+  }
+  function closeNav(){
+    overlay.classList.remove('show');
+    side.classList.remove('open');
+    document.body.classList.remove('nav-open');
+  }
+  ham && ham.addEventListener('click', function(e){
+    if (overlay.classList.contains('show')) closeNav(); else openNav();
+  });
+  overlay && overlay.addEventListener('click', closeNav);
+  // click outside closes nav: close when user clicks main area
+  document.querySelectorAll('.dashboard-main')[0].addEventListener('click', closeNav);
+});
+</script>
+{% endblock %}

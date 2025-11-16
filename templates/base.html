@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PX Pitch — {{ title if title else 'Make better product stories' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body class="dark" data-auth="{{ '1' if current_user.is_authenticated else '0' }}">
+  <!-- animated background canvas (visual only) -->
+  <canvas id="waveCanvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="content-wrap">
+    <!-- TOPBAR -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <a href="{{ url_for('index') }}" class="brand-link" aria-label="PX Pitch home">
+          <div class="logo" aria-hidden="true"></div>
+          <span class="brand-name">PX Pitch</span>
+        </a>
+      </div>
+
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+          <a href="{{ url_for('target_audience') }}" class="nav-link">Audiences</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions" role="region" aria-label="Account actions">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('logout') }}" class="top-logout">Logout</a>
+
+          <div class="profile-wrap" id="profileWrap">
+            <button id="profileBtn"
+                    class="profile-btn"
+                    aria-haspopup="true"
+                    aria-controls="profileMenu"
+                    aria-expanded="false"
+                    title="Profile menu">
+              <span class="initials-small">{{ current_user.username[0].upper() if current_user.username else '?' }}</span>
+            </button>
+
+            <div id="profileMenu" class="profile-menu" role="menu" aria-hidden="true">
+              <a role="menuitem" href="{{ url_for('profile') }}">View profile</a>
+              <a role="menuitem" href="{{ url_for('pitch_builder') }}">Pitch Builder</a>
+              <a role="menuitem" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+          </div>
+
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-link" id="cta-login-top">Login</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container" role="main">
+      <div class="flash-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer" role="contentinfo">© PX Pitch — Designed for memorable product stories</footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

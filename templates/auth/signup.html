@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-wrap reveal">
+  <div class="auth-panel">
+    <h2>Create your account</h2>
+    <p class="muted">Start building personalized product pitches faster.</p>
+
+    <form action="{{ url_for('signup') }}" method="post" class="auth-form">
+      <label class="input-label">
+        <span>Username</span>
+        <input name="username" required placeholder="username" />
+      </label>
+
+      <label class="input-label">
+        <span>Email</span>
+        <input name="email" type="email" required placeholder="you@example.com" />
+      </label>
+
+      <label class="input-label">
+        <span>Password</span>
+        <input name="password" type="password" required placeholder="••••••••" />
+      </label>
+
+      <label class="input-label">
+        <span>Confirm Password</span>
+        <input name="confirm" type="password" required placeholder="••••••••" />
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn">Create account</button>
+        <a class="btn btn-ghost" href="{{ url_for('login') }}">Have an account? Login</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

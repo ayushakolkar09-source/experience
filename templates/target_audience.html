@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container reveal">
+  <div class="panel" style="max-width:840px;margin:0 auto;">
+    <h2>Target Audience Generator</h2>
+    <p class="muted">Describe your product. PX Pitch will generate distinct audience segments using AI.</p>
+
+    <form method="post" class="auth-form" style="margin-top:18px;">
+      <label class="input-label">
+        <span>Product name</span>
+        <input name="product_name" required placeholder="e.g. PX Analytics" />
+      </label>
+
+      <label class="input-label">
+        <span>Category</span>
+        <input name="category" placeholder="e.g. Retail Analytics" />
+      </label>
+
+      <label class="input-label">
+        <span>Primary benefit</span>
+        <input name="primary_benefit" required placeholder="e.g. reduces churn by 10%" />
+      </label>
+
+      <label class="input-label">
+        <span>Price range</span>
+        <input name="price_range" placeholder="e.g. $0–99, mid, enterprise" />
+      </label>
+
+      <label class="input-label">
+        <span>Sales channel</span>
+        <input name="sales_channel" placeholder="e.g. direct sales, self-serve" />
+      </label>
+
+      <div class="form-actions">
+        <button class="btn" type="submit">Generate & Save Audiences</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

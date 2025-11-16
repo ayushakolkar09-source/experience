@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container" style="max-width:960px;margin:0 auto;">
+  <div class="panel" style="display:flex;gap:18px;align-items:center;">
+    <div style="width:72px;height:72px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:900;color:#062018;font-size:28px">
+      {{ current_user.username[0].upper() if current_user and current_user.username else '?' }}
+    </div>
+    <div>
+      <div style="font-weight:900;font-size:18px">{{ current_user.username }}</div>
+      <div class="muted">{{ current_user.email }}</div>
+    </div>
+  </div>
+
+  <div style="margin-top:18px" class="panel">
+    <h3>Your Product</h3>
+    {% if product %}
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+          <strong>{{ product.name }}</strong>
+          <div class="muted">{{ product.category }} • {{ product.price_range }}</div>
+          <p style="margin-top:8px">{{ product.primary_benefit }}</p>
+        </div>
+        <div style="text-align:right">
+          <button class="btn btn-ghost" id="seeMoreBtn">See more</button>
+          <button class="btn" id="editProductBtn">Edit</button>
+        </div>
+      </div>
+
+      <div id="productMore" style="display:none;margin-top:12px" class="muted">
+        <strong>Sales channel:</strong> {{ product.sales_channel }}<br/>
+        <strong>Saved at:</strong> {{ product.created_at.strftime('%Y-%m-%d %H:%M') }}
+      </div>
+
+      <!-- edit modal -->
+      <div id="editProductModal" class="modal" aria-hidden="true">
+        <div class="modal-panel">
+          <button class="modal-close" id="closeEdit">&times;</button>
+          <h3>Edit Product</h3>
+          <form method="post" action="{{ url_for('profile') }}">
+            <input type="hidden" name="product_id" value="{{ product.id }}" />
+            <label class="input-label"><span>Name</span><input name="name" value="{{ product.name }}" required/></label>
+            <label class="input-label"><span>Category</span><input name="category" value="{{ product.category }}"/></label>
+            <label class="input-label"><span>Primary benefit</span><input name="primary_benefit" value="{{ product.primary_benefit }}" required/></label>
+            <label class="input-label"><span>Price range</span><input name="price_range" value="{{ product.price_range }}"/></label>
+            <label class="input-label"><span>Sales channel</span><input name="sales_channel" value="{{ product.sales_channel }}"/></label>
+            <div class="form-actions"><button class="btn" type="submit">Save</button></div>
+          </form>
+        </div>
+      </div>
+
+    {% else %}
+      <p class="muted">You have not created a product yet. Generate audiences from Target Audience to save product info.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel" style="margin-top:18px;">
+    <h3>Your saved target audiences</h3>
+    {% if audiences %}
+      <ul style="margin-top:12px">
+        {% for a in audiences %}
+        <li style="margin-bottom:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02)">
+          <div style="display:flex;justify-content:space-between">
+            <strong>{{ a.name }}</strong>
+            <span class="muted" style="font-size:13px">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+          </div>
+          <div class="muted" style="margin-top:8px">{{ a.details.reason }}</div>
+          <div style="margin-top:8px"><strong>Hooks:</strong>
+            <ul>
+              {% for h in a.details.hooks %}
+              <li class="muted">{{ h }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No audiences yet — generate some in Target Audience.</p>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const see = document.getElementById('seeMoreBtn');
+  const more = document.getElementById('productMore');
+  const editBtn = document.getElementById('editProductBtn');
+  const editModal = document.getElementById('editProductModal');
+  const closeEdit = document.getElementById('closeEdit');
+  see && see.addEventListener('click', ()=> more.style.display = more.style.display === 'none' ? 'block' : 'none');
+  editBtn && editBtn.addEventListener('click', (e)=> { e.preventDefault(); if (editModal){ editModal.classList.add('open'); editModal.setAttribute('aria-hidden','false'); } });
+  closeEdit && closeEdit.addEventListener('click', ()=> { if(editModal){ editModal.classList.remove('open'); editModal.setAttribute('aria-hidden','true'); } });
+  if (editModal) editModal.addEventListener('click', (ev)=> { if (ev.target === editModal){ editModal.classList.remove('open'); editModal.setAttribute('aria-hidden','true'); }});
+});
+</script>
+{% endblock %}

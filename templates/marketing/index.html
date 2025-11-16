@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ===========================
+     HERO — Animated Pitch Background
+     =========================== -->
+<section class="hero-animated">
+
+  <!-- Animated canvas background -->
+  <canvas id="heroCanvas"></canvas>
+
+  <div class="content-inner container">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+
+      <!-- LEFT -->
+      <div>
+        <div class="pitch-badge reveal" data-delay="0.05">PITCH</div>
+
+        <h1 class="hero-title reveal" data-delay="0.12">
+          Turn product features into persuasive stories — instantly.
+        </h1>
+
+        <p class="hero-sub muted reveal" data-delay="0.20">
+          Create tailored pitches and demos, personalize in a click, and track the signals that move customers.
+          PX Pitch helps teams craft consistent, measurable product stories — with AI templates, personalization, and analytics.
+        </p>
+
+        <div style="margin-top:18px" class="reveal" data-delay="0.28">
+          <a href="#" class="btn primary" id="cta-login">Login</a>
+          <a href="#plansSection" class="btn btn-ghost">See plans</a>
+        </div>
+
+        <div class="why-row reveal" data-delay="0.34">
+          <h3>Why PX Pitch?</h3>
+          <ul>
+            <li><strong>Save hours</strong> — generate tailored demos and pitches in minutes.</li>
+            <li><strong>Consistent storytelling</strong> — share repeatable, on-brand pitch templates.</li>
+            <li><strong>Data-driven</strong> — track opens, views, and conversion signals.</li>
+            <li><strong>Scale personalization</strong> — produce persona-based variants instantly.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div style="margin-left:auto;min-width:260px;max-width:360px" class="reveal" data-delay="0.40">
+        <div class="pitch-preview card">
+          <div class="pitch-title">Demo: Retail Analytics</div>
+          <div class="pitch-meta">Template • Personalization-ready</div>
+          <div class="pitch-cta">Create sample pitch →</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===========================
+     SUBSCRIPTION / PLANS
+     =========================== -->
+<section class="section-features reveal" id="plansSection">
+  <h2>Choose a plan that grows with you</h2>
+  <p class="muted">Simple pricing and clear features. No surprises. Upgrade anytime.</p>
+
+  <div class="plans-grid">
+    {% for p in plans %}
+    <article class="plan-card reveal" data-delay="{{ loop.index * 0.06 }}" data-plan-id="{{ p.id }}">
+      <div class="plan-head">
+        <div class="plan-title">{{ p.title }}</div>
+        <div class="plan-price">{{ p.price }}<span class="freq">/{{ p.freq }}</span></div>
+      </div>
+
+      <ul class="plan-features">
+        {% for f in p.features %}
+        <li>{{ f }}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="plan-foot">
+        <form method="post" action="{{ url_for('subscribe') }}" class="subscribe-form">
+          <input type="hidden" name="plan_id" value="{{ p.id }}" />
+          <button type="submit" class="subscribe-btn">Subscribe</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+
+<!-- ===========================
+     MORE INFO SECTIONS
+     =========================== -->
+<section class="section-more">
+  <div class="reveal" data-delay="0.06">
+    <h2>Pitch smarter — not harder</h2>
+    <p class="muted">AI-assisted templates, variable binding, and export-ready demos help you move prospects faster.</p>
+  </div>
+
+  <div class="cols">
+    <div class="col reveal" data-delay="0.12">
+      <h3>Templates that adapt</h3>
+      <p class="muted">AI helps map the best feature-story hook for each persona.</p>
+    </div>
+
+    <div class="col reveal" data-delay="0.18">
+      <h3>Personalization at scale</h3>
+      <p class="muted">Swap variables for accounts or personas — no repeated manual work.</p>
+    </div>
+
+    <div class="col reveal" data-delay="0.24">
+      <h3>Measure what matters</h3>
+      <p class="muted">Track opens, playbooks, and conversion signals to optimize storytelling.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===========================
+     LOGIN MODAL (POPUP)
+     =========================== -->
+<div id="loginModal" class="modal" aria-hidden="true">
+  <div class="modal-panel">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <h3>Sign in</h3>
+
+    <form action="{{ url_for('login') }}" method="post" class="auth-form modal-form">
+      <label class="input-label"><span>Email or Username</span><input name="identifier" required /></label>
+      <label class="input-label"><span>Password</span><input name="password" type="password" required /></label>
+
+      <div class="form-actions">
+        <button class="btn">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- load background animation -->
+<script src="{{ url_for('static', filename='js/hero_bg.js') }}"></script>
+
+{% endblock %}
